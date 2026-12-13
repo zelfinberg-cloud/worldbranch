@@ -26,7 +26,7 @@ jobs:
         run: bash scripts/demo-cli.sh
       - run: pnpm --filter @worldbranch/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots
@@ -58,7 +58,7 @@ jobs:
           echo "effects=${{ steps.wb.outputs.effects }} blocked=${{ steps.wb.outputs.blocked }} promotable=${{ steps.wb.outputs.promotable }}"
           test "${{ steps.wb.outputs.blocked }}" = "41"
           node packages/cli/dist/index.js verify "${{ steps.wb.outputs.diff-path }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: effect-diff
           path: ${{ steps.wb.outputs.diff-path }}

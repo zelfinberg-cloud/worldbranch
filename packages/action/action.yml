@@ -1,0 +1,41 @@
+name: "WorldBranch Effect Diff"
+description: "Run an AI agent or script against a branch of your SQLite data, files and outbound HTTP and post the signed diff of every side effect it attempted."
+author: "Zelfinberg Studios"
+branding:
+  icon: "git-branch"
+  color: "purple"
+inputs:
+  command:
+    description: "Command to run inside the branch, e.g. 'node agent.mjs'."
+    required: true
+  working-directory:
+    description: "Project directory containing worldbranch.json."
+    required: false
+    default: "."
+  label:
+    description: "Human-readable label for the run."
+    required: false
+    default: ""
+  signing-key:
+    description: "Base64url Ed25519 private key (pass a secret). Empty means an ephemeral key for this run."
+    required: false
+  fail-on-blocked:
+    description: "Fail the step when policy blocks any effect."
+    required: false
+    default: "true"
+outputs:
+  run-id:
+    description: "WorldBranch run id."
+  effects:
+    description: "Number of captured side effects."
+  blocked:
+    description: "Number of effects blocked by policy."
+  promotable:
+    description: "Number of effects that could be promoted."
+  diff-path:
+    description: "Path of the signed Effect Diff JSON (upload it as an artifact)."
+  run-dir:
+    description: "Run directory (session, base and branch world)."
+runs:
+  using: "node24"
+  main: "dist/index.js"

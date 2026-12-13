@@ -1,0 +1,21 @@
+{
+  "name": "@worldbranch/action",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub Action: run an agent under WorldBranch and post the signed Effect Diff as a job summary.",
+  "license": "Apache-2.0",
+  "author": "Zelfinberg Studios",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit && node scripts/bundle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@worldbranch/core": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

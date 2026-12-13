@@ -1,0 +1,49 @@
+{
+  "name": "worldbranch",
+  "version": "0.1.0",
+  "description": "WorldBranch CLI: run an AI agent or app against a branch of your SQLite data, files and outbound HTTP, review the signed Effect Diff of every production mutation it attempted, then promote only what you approve.",
+  "license": "Apache-2.0",
+  "author": "Zelfinberg Studios",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zelfinberg-cloud/worldbranch.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/zelfinberg-cloud/worldbranch#readme",
+  "bugs": {
+    "url": "https://github.com/zelfinberg-cloud/worldbranch/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-safety",
+    "side-effects",
+    "dry-run",
+    "effect-diff",
+    "sqlite",
+    "human-in-the-loop",
+    "approval",
+    "cli",
+    "sandbox"
+  ],
+  "type": "module",
+  "bin": {
+    "worldbranch": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/chmod.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@worldbranch/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

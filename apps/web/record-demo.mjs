@@ -1,0 +1,54 @@
+// Records the README demo video against a running production server (pnpm build && pnpm start on :3400, fresh database).
+// node record-demo.mjs  -> artifacts/.rec/*.webm + log.json; then convert with ffmpeg (see README).
+import { chromium } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+const base = process.env.WB_BASE ?? "http://localhost:3400";
+const dir = new URL("../../artifacts/.rec/", import.meta.url).pathname;
+mkdirSync(dir, { recursive: true });
+// Warm the server (first request seeds the simulated runs) before recording starts.
+await fetch(base + "/runs");
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
+const page = await ctx.newPage();
+const t0 = Date.now();
+const wait = (ms) => page.waitForTimeout(ms);
+const scrollBy = (dy, dur = 1100) => page.evaluate(async ([dy, dur]) => {
+  const start = window.scrollY, t = performance.now();
+  await new Promise((res) => { const step = (n) => { const p = Math.min(1, (n - t) / dur); const e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p+2,2)/2; window.scrollTo(0, start + dy * e); p < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+}, [dy, dur]);
+const log = {};
+await page.goto(base + "/", { waitUntil: "networkidle" });
+await wait(300); log.contentStart = (Date.now() - t0) / 1000;
+await wait(3600);
+await page.getByTestId("cta-demo").click();
+await page.waitForURL(/runs\/run_demo/); await page.waitForLoadState("networkidle"); await wait(2600);
+await scrollBy(330); await wait(900);
+const order = page.getByTestId("effect-row").filter({ hasText: "UPDATE orders" });
+await order.locator("summary").click(); await wait(1600);
+await scrollBy(420); await wait(800);
+const sessions = page.getByTestId("effect-group").filter({ hasText: "sessions" });
+await sessions.scrollIntoViewIfNeeded(); await wait(1800);
+const faq = page.getByTestId("effect-row").filter({ hasText: "content/faq.md" });
+await faq.scrollIntoViewIfNeeded(); await faq.locator("summary").click(); await wait(2000);
+const stripe = page.getByTestId("effect-row").filter({ hasText: "stripe/v1/refunds" });
+await stripe.scrollIntoViewIfNeeded(); await stripe.locator("summary").click(); await scrollBy(200, 700); await wait(2000);
+await page.getByTestId("approve-clean").click(); await wait(1000);
+await page.getByTestId("reject-blocked").click(); await wait(1200);
+await page.getByTestId("promote").click();
+await page.getByTestId("review-msg").waitFor(); await wait(400);
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await wait(2400);
+log.promoted = await page.getByTestId("review-msg").innerText();
+await page.goto(base + "/journal", { waitUntil: "networkidle" }); await wait(2600);
+await page.goto(base + "/verify", { waitUntil: "networkidle" }); await wait(700);
+await page.getByTestId("load-sample").click(); await wait(600);
+await page.getByTestId("verify").click();
+await page.locator('[data-testid="verify-result"][data-overall="VALID"]').waitFor(); await wait(1800);
+await page.getByTestId("tamper").click(); await wait(500);
+await page.getByTestId("verify").click();
+await page.locator('[data-testid="verify-result"][data-overall="INVALID"]').waitFor(); await wait(2400);
+log.total = (Date.now() - t0) / 1000;
+const vid = page.video();
+await ctx.close(); await browser.close();
+log.video = await vid.path();
+writeFileSync(dir + "log.json", JSON.stringify(log, null, 1));
+console.log(JSON.stringify(log, null, 1));

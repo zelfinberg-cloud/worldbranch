@@ -1,0 +1,64 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Action bundle is up to date
+        run: git diff --exit-code packages/action/dist
+      - name: CLI end-to-end demo (simulated agent, mock production, no network)
+        run: bash scripts/demo-cli.sh
+      - run: pnpm --filter @worldbranch/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: artifacts/*.png
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @worldbranch/core --filter worldbranch build
+      - name: Create the simulated Northwind sample project
+        run: node packages/cli/dist/index.js -C "$RUNNER_TEMP/northwind" init --example northwind
+      - name: Run the simulated agent under WorldBranch
+        id: wb
+        uses: ./packages/action
+        with:
+          command: node agent.mjs
+          working-directory: ${{ runner.temp }}/northwind
+          label: "CI: simulated support agent"
+          fail-on-blocked: "false"
+      - name: Verify the signed Effect Diff
+        run: |
+          echo "effects=${{ steps.wb.outputs.effects }} blocked=${{ steps.wb.outputs.blocked }} promotable=${{ steps.wb.outputs.promotable }}"
+          test "${{ steps.wb.outputs.blocked }}" = "41"
+          node packages/cli/dist/index.js verify "${{ steps.wb.outputs.diff-path }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: effect-diff
+          path: ${{ steps.wb.outputs.diff-path }}

@@ -1,0 +1,65 @@
+{
+  "name": "@worldbranch/core",
+  "version": "0.1.0",
+  "description": "WorldBranch core: effect-isolation runtime for AI agents. Branch SQLite databases and folders, intercept fetch side effects, produce a signed Effect Diff (RFC 8785 + Ed25519), enforce policies and promote approved effects with a hash-chained receipt journal.",
+  "license": "Apache-2.0",
+  "author": "Zelfinberg Studios",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zelfinberg-cloud/worldbranch.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/zelfinberg-cloud/worldbranch#readme",
+  "bugs": {
+    "url": "https://github.com/zelfinberg-cloud/worldbranch/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-safety",
+    "side-effects",
+    "sandbox",
+    "dry-run",
+    "sqlite",
+    "effect-diff",
+    "approval",
+    "human-in-the-loop",
+    "ed25519",
+    "rfc8785"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./preload": {
+      "types": "./dist/preload.d.ts",
+      "default": "./dist/preload.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/preload.js"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/ed25519": "3.3.0",
+    "@noble/hashes": "2.5.0",
+    "canonicalize": "5.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
